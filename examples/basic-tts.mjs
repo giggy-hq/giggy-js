@@ -14,10 +14,15 @@ if (!voiceId) {
 }
 
 const giggy = new Giggy({ apiKey });
-const audio = await giggy.speech.create({
-  text: 'Hello from the Giggy SDK.',
-  voiceId,
-});
+try {
+  await giggy.connect();
+  const audio = await giggy.speech.create({
+    text: 'Hello from the Giggy SDK.',
+    voiceId,
+  });
 
-await writeFile(new URL('./speech.mp3', import.meta.url), audio);
-console.log('Wrote examples/speech.mp3');
+  await writeFile(new URL('./speech.mp3', import.meta.url), audio);
+  console.log('Wrote examples/speech.mp3');
+} finally {
+  await giggy.close();
+}

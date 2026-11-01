@@ -120,7 +120,7 @@ export class SpeechResource {
       headers['idempotency-key'] = params.idempotencyKey;
     }
 
-    const response = await fetch(url, {
+    const response = await this.#config.request(url, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
@@ -180,7 +180,7 @@ export class TranscriptionsResource {
         duplex: 'half',
         ...(params.signal === undefined ? {} : { signal: params.signal }),
       };
-      response = await fetch(url, uploadInit);
+      response = await this.#config.request(url, uploadInit);
     } finally {
       input.destroy();
     }
@@ -240,7 +240,7 @@ export class TranscriptionsResource {
     }
     generationUuid = generationUuid.toLowerCase();
     const url = `${this.#config.baseURL}/generations/${generationUuid}`;
-    const response = await fetch(url, { headers: { 'xi-api-key': this.#config.apiKey }, ...(signal === undefined ? {} : { signal }) });
+    const response = await this.#config.request(url, { headers: { 'xi-api-key': this.#config.apiKey }, ...(signal === undefined ? {} : { signal }) });
     if (!response.ok) throw new GiggyAPIError({ status: response.status, body: await response.text(), method: 'GET', url });
     const body: unknown = await response.json();
     const generation = body && typeof body === 'object' ? (body as Record<string, unknown>).generation : null;
@@ -256,7 +256,7 @@ export class TranscriptionsResource {
     if (generation.status !== 'completed') throw new Error(`Transcription is ${String(generation.status)}.`);
     const url = generation.result?.url;
     if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error('Transcript is no longer available.');
-    const response = await fetch(url, signal === undefined ? {} : { signal });
+    const response = await this.#config.request(url, signal === undefined ? {} : { signal });
     if (!response.ok) throw new Error(`Transcript artifact returned HTTP ${response.status}.`);
     const transcript: unknown = await response.json();
     if (!transcript || typeof transcript !== 'object' || typeof (transcript as Record<string, unknown>).text !== 'string') {

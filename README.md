@@ -16,7 +16,7 @@ Requires Node.js 22 or newer.
 npm install @giggy-ai/sdk
 ```
 
-Version **0.2.0** provides the current WebSocket live transport. Install `npm install @giggy-ai/sdk@0.2.0`. Version 0.1.1 retains its earlier live transport; version 0.1.0 provides TTS only. Existing applications can keep their installed versions and legacy endpoint while upgrading deliberately.
+Version **0.2.1** provides the current WebSocket live transport. Install `npm install @giggy-ai/sdk@0.2.1`. Version 0.1.1 retains its earlier live transport; version 0.1.0 provides TTS only. Existing applications can keep their installed versions and legacy endpoint while upgrading deliberately.
 
 Choose another integration in the [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools): [Python](https://github.com/giggy-ai/giggy-python), [Pipecat TTS/live STT](https://github.com/giggy-ai/pipecat-giggy), [n8n TTS](https://github.com/giggy-ai/n8n-nodes-giggy), or [MCP speech/transcription tools](https://github.com/giggy-ai/giggy-mcp). For executable recording and TTS walkthroughs, use [giggy-examples](https://github.com/giggy-ai/giggy-examples).
 
@@ -43,6 +43,28 @@ The response contains a `voices` array; use `voices[].voice_id`:
 ```bash
 export GIGGY_VOICE_ID="your-giggy-voice-uuid"
 ```
+
+## Keep a speech session connected
+
+Create one SDK client for the speech session. Connect during startup, before the first utterance:
+
+```js
+const giggy = new Giggy({ apiKey: process.env.GIGGY_API_KEY });
+try {
+  await giggy.connect();
+  // Handle utterances with this same client.
+} finally {
+  await giggy.close();
+}
+```
+
+Construction performs no network I/O. The client owns a private HTTP pool with 60-second idle
+retention; it does not change the process-wide fetch dispatcher. `connect()` establishes a
+connection and starts a credential-free health GET every 20 seconds until `close()`.
+These requests do not generate audio, spend credits or warm the model. A failed health check
+is attempted again at the next interval; speech and upload requests are never automatically
+replayed. Network changes can still cause reconnection. Warm HTTP does not pre-open a live STT
+WebSocket or guarantee model latency. Close live STT iterators separately.
 
 ## Generate your first MP3
 

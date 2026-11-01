@@ -28,6 +28,7 @@ export interface SpeechStreamParams {
 export interface GiggyClientConfig {
   apiKey: string;
   baseURL: string;
+  request: (url: string | URL, init?: RequestInit) => Promise<Response>;
 }
 
 export interface TranscriptionSubmitParams {

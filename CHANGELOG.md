@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Add `connect()` and `close()` for preconnection and managed, non-billable health heartbeats.
+- Use a client-owned HTTP pool with 60-second idle retention; preserve progressive audio and no paid-request replay.
+- Stop connection work on close and reject HTTP redirects rather than replaying requests.
+
 ## 0.2.0
 
 - Use api.giggy.ai as the default API origin; preserve legacy API compatibility. Live STT uses one authenticated WebSocket with binary PCM, explicit stop, fenced final events and canonical result verification. Server-assigned live IDs replace clientRequestId; recorded-file SSE remains explicit. No automatic replay or fallback.

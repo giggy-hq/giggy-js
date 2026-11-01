@@ -16,14 +16,19 @@ if (!voiceId) {
 }
 
 const giggy = new Giggy({ apiKey });
-const stream = await giggy.speech.stream({
-  text: 'This speech is streaming through the Giggy SDK.',
-  voiceId,
-});
+try {
+  await giggy.connect();
+  const stream = await giggy.speech.stream({
+    text: 'This speech is streaming through the Giggy SDK.',
+    voiceId,
+  });
 
-await pipeline(
-  Readable.fromWeb(stream),
-  createWriteStream(new URL('./speech.pcm', import.meta.url)),
-);
+  await pipeline(
+    Readable.fromWeb(stream),
+    createWriteStream(new URL('./speech.pcm', import.meta.url)),
+  );
 
-console.log('Wrote examples/speech.pcm (PCM16 little-endian, mono, 24000 Hz)');
+  console.log('Wrote examples/speech.pcm (PCM16 little-endian, mono, 24000 Hz)');
+} finally {
+  await giggy.close();
+}
