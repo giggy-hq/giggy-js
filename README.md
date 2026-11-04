@@ -100,7 +100,7 @@ node speech.mjs
 
 ## Build from source
 
-The SDK has zero runtime dependencies. Clone the public repository and build the JavaScript and TypeScript declarations in `dist/`:
+The SDK uses `undici` for HTTP connections and `ws` for WebSocket transport. Clone the public repository and build the JavaScript and TypeScript declarations in `dist/`:
 
 ```bash
 git clone https://github.com/giggy-ai/giggy-js.git
