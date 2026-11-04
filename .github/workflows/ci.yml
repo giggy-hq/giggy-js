@@ -32,6 +32,25 @@ jobs:
       - name: Build SDK
         run: npm run build
 
+      - name: Validate documentation against SDK source
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+          const readme = fs.readFileSync('README.md', 'utf8');
+          const pins = [...readme.matchAll(/@giggy-ai\/sdk@([0-9.]+)/g)];
+          assert.ok(pins.length && pins.every((pin) => pin[1] === version), 'README install pin differs from package version');
+          const source = fs.readFileSync('src/resources/speech.ts', 'utf8');
+          const timeout = Number(source.match(/params\.timeoutMs \?\? (\d+)/)[1]);
+          const ceiling = Number(source.match(/state\.bytes \+ params\.pcm\.byteLength > (\d+) \* 32/)[1]);
+          const liveIntro = readme.split('Live input is PCM16 mono 16 kHz.')[1].split(/\r?\n\r?\n/)[0];
+          assert.ok(liveIntro.includes(`${timeout / 1000}-second deadline`), 'README live deadline differs from SDK');
+          assert.ok(liveIntro.includes(`${ceiling / 3600000} hours`), 'README live ceiling differs from SDK');
+          assert.doesNotMatch(readme, /0\.5[–-]60 seconds|30 seconds of audio and 35|npm currently serves an older version/);
+          console.log('Node SDK documentation matches package and live source.');
+          NODE
+
       - name: Run unit tests
         run: npm test
 

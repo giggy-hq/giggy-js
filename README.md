@@ -4,7 +4,7 @@
 
 Official JavaScript and TypeScript SDK for Giggy text-to-speech, recorded-audio speech-to-text and short live PCM transcription sessions.
 
-Start with [one-call recording transcription](#transcribe-a-recording), [uploaded-WAV transcript revisions](#stream-transcript-revisions-from-an-uploaded-wav), or [live PCM replay](#live-microphone-pcm-session). The Node live example replays a file through the live input protocol; applications supply microphone capture. Live input is PCM16 mono 16 kHz, 0.5–30 seconds per session.
+Start with [one-call recording transcription](#transcribe-a-recording), [uploaded-WAV transcript revisions](#stream-transcript-revisions-from-an-uploaded-wav), or [live PCM replay](#live-microphone-pcm-session). The Node live example replays a file through the live input protocol; applications supply microphone capture. Live input is PCM16 mono 16 kHz. The paid direct API accepts 0.5 seconds–12 hours, while the SDK live helper defaults to a 150-second deadline. Browser previews and Pipecat utterances have separate 30-second limits; these limits are not interchangeable.
 
 Giggy provides text-to-speech and speech-to-text APIs for developers building voice agents and voice-enabled products.
 
@@ -85,6 +85,7 @@ const giggy = new Giggy({ apiKey });
 const audio = await giggy.speech.create({
   text: 'Hello from Giggy.',
   voiceId,
+  mode: 'batch',
 });
 
 await writeFile('speech.mp3', audio);
@@ -162,7 +163,7 @@ The progressive streaming endpoint rejects `Idempotency-Key` with HTTP 422. `spe
 
 ## Transcribe a recording
 
-Prepare a WAV file with signed PCM16, mono, 16 kHz audio. Batch is free for 0.5–60 seconds; Fast accepts 0.5 seconds–12 hours and uses credits. The Node.js SDK streams the file body instead of buffering the whole recording. These STT methods are in version 0.1.1 of this checkout; npm currently serves an older version until this package is published.
+Prepare a WAV file with signed PCM16, mono, 16 kHz audio. Batch is free for 0.5 seconds–25 minutes; Fast accepts 0.5 seconds–12 hours and uses credits. The Node.js SDK streams the file body instead of buffering the whole recording. These STT methods are included in the published @giggy-ai/sdk 0.2.1 package; version 0.1.0 is TTS only.
 
 ```js
 import { Giggy } from '@giggy-ai/sdk';
@@ -182,7 +183,7 @@ ffmpeg -i input.mp3 -ac 1 -ar 16000 -c:a pcm_s16le recording.wav
 ffprobe -v error -show_entries stream=codec_name,sample_rate,channels -of default=noprint_wrappers=1 recording.wav
 ```
 
-`ffprobe` should report `pcm_s16le`, `16000`, and `1`. Use 0.5–60 seconds for Batch. Renaming a file `.wav` does not convert it. Keep the recording and returned generation UUID until the final transcript is verified.
+`ffprobe` should report `pcm_s16le`, `16000`, and `1`. Use 0.5 seconds–25 minutes for Batch. Renaming a file `.wav` does not convert it. Keep the recording and returned generation UUID until the final transcript is verified.
 
 ## Stream transcript revisions from an uploaded WAV
 
@@ -348,6 +349,6 @@ OpenAI-compatible **TTS** uses `https://api.giggy.ai/v1/audio/speech`. Keep the 
 
 HTTP API failures raise `GiggyAPIError` with status and raw body. Parameter errors raise `TypeError`. Transcription timeouts and malformed/unavailable/terminal failed results raise `Error`; caller abort preserves the signal's reason. Log UUIDs and statuses, not signed URLs, keys or live input tokens.
 
-To migrate an AssemblyAI recording workflow, map `client.transcripts.transcribe({ audio })` to `giggy.transcriptions.transcribe({ audioPath: wavPath })`. The result's `text` remains a string, but URLs and arbitrary media need local conversion to PCM16 mono 16 kHz WAV. Speaker labels, word times, confidence, subtitles and speech-analysis options have no corresponding Giggy fields. Live event handling must follow cumulative revisions and explicit session completion, with 30 seconds of audio and 35 seconds from readiness; AssemblyAI turn detection options do not translate to Giggy request fields.
+To migrate an AssemblyAI recording workflow, map `client.transcripts.transcribe({ audio })` to `giggy.transcriptions.transcribe({ audioPath: wavPath })`. The result's `text` remains a string, but URLs and arbitrary media need local conversion to PCM16 mono 16 kHz WAV. Speaker labels, word times, confidence, subtitles and speech-analysis options have no corresponding Giggy fields. Live event handling must follow cumulative revisions and explicit session completion, within the configured SDK deadline (timeoutMs defaults to 150000); the direct API audio ceiling does not extend that deadline, and AssemblyAI turn detection options do not translate to Giggy request fields.
 
 See the [Node recording walkthrough](https://github.com/giggy-ai/giggy-examples/tree/main/node/basic-tts#transcribe-a-recording) and [framework STT guide](https://github.com/giggy-ai/giggy-examples#stt-in-voice-agent-frameworks).
