@@ -162,7 +162,7 @@ The progressive streaming endpoint rejects `Idempotency-Key` with HTTP 422. `spe
 
 ## Transcribe a recording
 
-Prepare a WAV file with signed PCM16, mono, 16 kHz audio. Batch is free for 0.5–60 seconds; Fast accepts 0.5 seconds–12 hours and uses credits. The Node.js SDK streams the file body instead of buffering the whole recording. These STT methods are in version 0.1.1 of this checkout; npm currently serves an older version until this package is published.
+Prepare a WAV file with signed PCM16, mono, 16 kHz audio. Batch and Fast both accept 0.5 seconds–12 hours and use credits. Batch costs less and waits at the lowest queue priority; see [pricing](https://giggy.ai/pricing). The Node.js SDK streams the file body instead of buffering the whole recording. These STT methods are in version 0.1.1 of this checkout; npm currently serves an older version until this package is published.
 
 ```js
 import { Giggy } from '@giggy-ai/sdk';
@@ -182,7 +182,7 @@ ffmpeg -i input.mp3 -ac 1 -ar 16000 -c:a pcm_s16le recording.wav
 ffprobe -v error -show_entries stream=codec_name,sample_rate,channels -of default=noprint_wrappers=1 recording.wav
 ```
 
-`ffprobe` should report `pcm_s16le`, `16000`, and `1`. Use 0.5–60 seconds for Batch. Renaming a file `.wav` does not convert it. Keep the recording and returned generation UUID until the final transcript is verified.
+`ffprobe` should report `pcm_s16le`, `16000`, and `1`. Recordings can be 0.5 seconds–12 hours. Renaming a file `.wav` does not convert it. Keep the recording and returned generation UUID until the final transcript is verified.
 
 ## Stream transcript revisions from an uploaded WAV
 
@@ -311,7 +311,7 @@ These examples demonstrate Giggy compatibility. LiveKit, Pipecat and Vapi integr
 
 ## Transcription method reference
 
-All methods belong to `giggy.transcriptions`. SDK defaults select free Batch; the REST endpoint defaults to paid Fast.
+All methods belong to `giggy.transcriptions`. SDK defaults select Batch, the lowest-cost mode; the REST endpoint defaults to Fast. Both use credits.
 
 | Method | Inputs and defaults | Returns |
 | --- | --- | --- |
