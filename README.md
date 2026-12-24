@@ -2,6 +2,8 @@
 
 [![SDK CI](https://github.com/giggy-hq/giggy-js/actions/workflows/ci.yml/badge.svg)](https://github.com/giggy-hq/giggy-js/actions/workflows/ci.yml)
 
+[Giggy](https://giggy.ai) · [Text to Speech](https://giggy.ai/text-to-speech) · [Speech to Text](https://giggy.ai/speech-to-text) · [Voice Library](https://giggy.ai/voice-library) · [Voice Cloning](https://giggy.ai/voice-cloning) · [OpenAI TTS Alternative](https://giggy.ai/compare/openai-tts-alternative) · [Pricing](https://giggy.ai/pricing)
+
 Official JavaScript and TypeScript SDK for Giggy text-to-speech, recorded-audio speech-to-text and short live PCM transcription sessions.
 
 Start with [one-call recording transcription](#transcribe-a-recording), [uploaded-WAV transcript revisions](#stream-transcript-revisions-from-an-uploaded-wav), or [live PCM replay](#live-microphone-pcm-session). The Node live example replays a file through the live input protocol; applications supply microphone capture. Live input is PCM16 mono 16 kHz. The paid direct API accepts 0.5 seconds–12 hours, while the SDK live helper defaults to a 150-second deadline. Browser previews and Pipecat utterances have separate 30-second limits; these limits are not interchangeable.
@@ -16,7 +18,7 @@ Requires Node.js 22 or newer.
 npm install @giggy-ai/sdk
 ```
 
-Version **0.2.1** provides the current WebSocket live transport. Install `npm install @giggy-ai/sdk@0.2.1`. Version 0.1.1 retains its earlier live transport; version 0.1.0 provides TTS only. Existing applications can keep their installed versions and legacy endpoint while upgrading deliberately.
+Version **0.2.2** provides the current WebSocket live transport. Install `npm install @giggy-ai/sdk@0.2.2`. Version 0.1.1 retains its earlier live transport; version 0.1.0 provides TTS only. Existing applications can keep their installed versions and legacy endpoint while upgrading deliberately.
 
 Choose another integration in the [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools): [Python](https://github.com/giggy-hq/giggy-python), [Pipecat TTS/live STT](https://github.com/giggy-hq/pipecat-giggy), [n8n TTS](https://github.com/giggy-hq/n8n-nodes-giggy), or [MCP speech/transcription tools](https://github.com/giggy-hq/giggy-mcp). For executable recording and TTS walkthroughs, use [giggy-examples](https://github.com/giggy-hq/giggy-examples).
 
