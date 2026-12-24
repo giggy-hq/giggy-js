@@ -1,6 +1,6 @@
 {
   "name": "@giggy-ai/sdk",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Official JavaScript and TypeScript SDK for Giggy text-to-speech and speech-to-text.",
   "type": "module",
   "main": "./dist/index.js",
@@ -31,7 +31,7 @@
     "type": "git",
     "url": "git+https://github.com/giggy-hq/giggy-js.git"
   },
-  "homepage": "https://giggy.ai/docs/speech-api",
+  "homepage": "https://giggy.ai",
   "bugs": {
     "url": "https://github.com/giggy-hq/giggy-js/issues"
   },
