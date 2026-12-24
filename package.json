@@ -29,11 +29,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/giggy-ai/giggy-js.git"
+    "url": "git+https://github.com/giggy-hq/giggy-js.git"
   },
   "homepage": "https://giggy.ai/docs/speech-api",
   "bugs": {
-    "url": "https://github.com/giggy-ai/giggy-js/issues"
+    "url": "https://github.com/giggy-hq/giggy-js/issues"
   },
   "keywords": [
     "giggy",

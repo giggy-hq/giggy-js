@@ -1,6 +1,6 @@
 # Giggy Speech SDK for Node.js and TypeScript
 
-[![SDK CI](https://github.com/giggy-ai/giggy-js/actions/workflows/ci.yml/badge.svg)](https://github.com/giggy-ai/giggy-js/actions/workflows/ci.yml)
+[![SDK CI](https://github.com/giggy-hq/giggy-js/actions/workflows/ci.yml/badge.svg)](https://github.com/giggy-hq/giggy-js/actions/workflows/ci.yml)
 
 Official JavaScript and TypeScript SDK for Giggy text-to-speech, recorded-audio speech-to-text and short live PCM transcription sessions.
 
@@ -18,7 +18,7 @@ npm install @giggy-ai/sdk
 
 Version **0.2.1** provides the current WebSocket live transport. Install `npm install @giggy-ai/sdk@0.2.1`. Version 0.1.1 retains its earlier live transport; version 0.1.0 provides TTS only. Existing applications can keep their installed versions and legacy endpoint while upgrading deliberately.
 
-Choose another integration in the [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools): [Python](https://github.com/giggy-ai/giggy-python), [Pipecat TTS/live STT](https://github.com/giggy-ai/pipecat-giggy), [n8n TTS](https://github.com/giggy-ai/n8n-nodes-giggy), or [MCP speech/transcription tools](https://github.com/giggy-ai/giggy-mcp). For executable recording and TTS walkthroughs, use [giggy-examples](https://github.com/giggy-ai/giggy-examples).
+Choose another integration in the [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools): [Python](https://github.com/giggy-hq/giggy-python), [Pipecat TTS/live STT](https://github.com/giggy-hq/pipecat-giggy), [n8n TTS](https://github.com/giggy-hq/n8n-nodes-giggy), or [MCP speech/transcription tools](https://github.com/giggy-hq/giggy-mcp). For executable recording and TTS walkthroughs, use [giggy-examples](https://github.com/giggy-hq/giggy-examples).
 
 ## Get a Giggy API key
 
@@ -103,7 +103,7 @@ node speech.mjs
 The SDK uses `undici` for HTTP connections and `ws` for WebSocket transport. Clone the public repository and build the JavaScript and TypeScript declarations in `dist/`:
 
 ```bash
-git clone https://github.com/giggy-ai/giggy-js.git
+git clone https://github.com/giggy-hq/giggy-js.git
 cd giggy-js
 npm ci
 npm run build
@@ -295,18 +295,18 @@ Unsuccessful API responses throw `GiggyAPIError`, which exposes `status`, the ra
 
 - Documentation: https://giggy.ai/docs/speech-api
 - OpenAPI: https://api.giggy.ai/v1/openapi.json
-- Runnable integrations: https://github.com/giggy-ai/giggy-examples
-- MCP: https://github.com/giggy-ai/giggy-mcp
-- Python SDK: https://github.com/giggy-ai/giggy-python
+- Runnable integrations: https://github.com/giggy-hq/giggy-examples
+- MCP: https://github.com/giggy-hq/giggy-mcp
+- Python SDK: https://github.com/giggy-hq/giggy-python
 - Pricing: https://giggy.ai/pricing
 
 ## Framework integration examples
 
-- [LiveKit TTS](https://github.com/giggy-ai/giggy-examples/tree/main/livekit/python)
-- [Pipecat TTS](https://github.com/giggy-ai/giggy-examples/tree/main/pipecat/python)
-- [Vapi custom TTS](https://github.com/giggy-ai/giggy-examples/tree/main/vapi)
-- [OpenAI-compatible TTS](https://github.com/giggy-ai/giggy-examples/tree/main/node/openai-compatible)
-- [Giggy MCP](https://github.com/giggy-ai/giggy-mcp)
+- [LiveKit TTS](https://github.com/giggy-hq/giggy-examples/tree/main/livekit/python)
+- [Pipecat TTS](https://github.com/giggy-hq/giggy-examples/tree/main/pipecat/python)
+- [Vapi custom TTS](https://github.com/giggy-hq/giggy-examples/tree/main/vapi)
+- [OpenAI-compatible TTS](https://github.com/giggy-hq/giggy-examples/tree/main/node/openai-compatible)
+- [Giggy MCP](https://github.com/giggy-hq/giggy-mcp)
 
 These examples demonstrate Giggy compatibility. LiveKit, Pipecat and Vapi integrations do not currently use this SDK internally.
 
@@ -332,7 +332,7 @@ All methods belong to `giggy.transcriptions`. SDK defaults select Batch, the low
 
 ### Migrating OpenAI speech and transcription
 
-OpenAI-compatible **TTS** uses `https://api.giggy.ai/v1/audio/speech`. Keep the OpenAI speech client, set `baseURL: 'https://api.giggy.ai/v1'`, use your Giggy API key, set `model: 'giggyspeech'`, and use a Giggy voice UUID. Choose a supported response format and set `maxRetries: 0` for synthesis. See the [existing OpenAI-client example](https://github.com/giggy-ai/giggy-examples/tree/main/node/openai-compatible).
+OpenAI-compatible **TTS** uses `https://api.giggy.ai/v1/audio/speech`. Keep the OpenAI speech client, set `baseURL: 'https://api.giggy.ai/v1'`, use your Giggy API key, set `model: 'giggyspeech'`, and use a Giggy voice UUID. Choose a supported response format and set `maxRetries: 0` for synthesis. See the [existing OpenAI-client example](https://github.com/giggy-hq/giggy-examples/tree/main/node/openai-compatible).
 
 **STT is a separate contract.** Replace an OpenAI `audio.transcriptions.create(...)` call with `giggy.transcriptions.transcribe({ audioPath: 'recording.wav', mode: 'batch' })` and consume `result.text`. A `baseURL` change alone does not migrate STT: Giggy's REST input is raw WAV with `xi-api-key`, rather than an OpenAI multipart upload, and its Batch/Fast admission returns a generation UUID before the final transcript. The SDK handles that existing lifecycle. SDK transcription defaults to Batch; raw REST defaults to paid Fast. Convert input locally to PCM16 mono 16 kHz WAV and remove unsupported transcription options rather than inventing fields.
 
@@ -351,4 +351,4 @@ HTTP API failures raise `GiggyAPIError` with status and raw body. Parameter erro
 
 To migrate an AssemblyAI recording workflow, map `client.transcripts.transcribe({ audio })` to `giggy.transcriptions.transcribe({ audioPath: wavPath })`. The result's `text` remains a string, but URLs and arbitrary media need local conversion to PCM16 mono 16 kHz WAV. Speaker labels, word times, confidence, subtitles and speech-analysis options have no corresponding Giggy fields. Live event handling must follow cumulative revisions and explicit session completion, within the configured SDK deadline (timeoutMs defaults to 150000); the direct API audio ceiling does not extend that deadline, and AssemblyAI turn detection options do not translate to Giggy request fields.
 
-See the [Node recording walkthrough](https://github.com/giggy-ai/giggy-examples/tree/main/node/basic-tts#transcribe-a-recording) and [framework STT guide](https://github.com/giggy-ai/giggy-examples#stt-in-voice-agent-frameworks).
+See the [Node recording walkthrough](https://github.com/giggy-hq/giggy-examples/tree/main/node/basic-tts#transcribe-a-recording) and [framework STT guide](https://github.com/giggy-hq/giggy-examples#stt-in-voice-agent-frameworks).
