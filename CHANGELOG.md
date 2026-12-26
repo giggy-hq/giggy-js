@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Correct Batch pricing and the 12-hour recording limit in the README, and point project links to github.com/giggy-hq. No code changes.
+
 ## 0.2.1
 
 - Add `connect()` and `close()` for preconnection and managed, non-billable health heartbeats.

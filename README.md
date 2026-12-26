@@ -18,7 +18,7 @@ Requires Node.js 22 or newer.
 npm install @giggy-ai/sdk
 ```
 
-Version **0.2.2** provides the current WebSocket live transport. Install `npm install @giggy-ai/sdk@0.2.2`. Version 0.1.1 retains its earlier live transport; version 0.1.0 provides TTS only. Existing applications can keep their installed versions and legacy endpoint while upgrading deliberately.
+Version **0.2.3** provides the current WebSocket live transport. Install `npm install @giggy-ai/sdk@0.2.3`. Version 0.1.1 retains its earlier live transport; version 0.1.0 provides TTS only. Existing applications can keep their installed versions and legacy endpoint while upgrading deliberately.
 
 Choose another integration in the [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools): [Python](https://github.com/giggy-hq/giggy-python), [Pipecat TTS/live STT](https://github.com/giggy-hq/pipecat-giggy), [n8n TTS](https://github.com/giggy-hq/n8n-nodes-giggy), or [MCP speech/transcription tools](https://github.com/giggy-hq/giggy-mcp). For executable recording and TTS walkthroughs, use [giggy-examples](https://github.com/giggy-hq/giggy-examples).
 
