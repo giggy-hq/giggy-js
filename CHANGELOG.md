@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- Correct the README: Batch and Fast transcription both use credits and accept recordings from 0.5 seconds to 12 hours.
+- Point repository links to the giggy-hq organization.
+- No code changes.
+
 ## 0.2.1
 
 - Add `connect()` and `close()` for preconnection and managed, non-billable health heartbeats.
