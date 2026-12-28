@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import test from 'node:test';
 import { WebSocketServer } from 'ws';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -72,6 +74,70 @@ test('speech.create supports fast mode', async () => {
   const giggy = new Giggy({ apiKey });
   await giggy.speech.create({ text: 'Hello.', voiceId, mode: 'fast' });
   assert.equal(JSON.parse(String(capturedInit.body)).mode, 'fast');
+});
+
+const signedUrl = 'https://storage.example/audio.mp3?X-Amz-Signature=secret';
+const redirectTo = (location) => new Response(null, { status: 303, headers: { ...(location === undefined ? {} : { location }), 'request-id': 'generation-1' } });
+
+for (const mode of ['batch', 'fast']) {
+  test(`speech.create downloads a ${mode} redirect without the API key`, async () => {
+    const calls = [];
+    globalThis.fetch = async (url, init) => {
+      calls.push({ url: String(url), init });
+      return calls.length === 1 ? redirectTo(signedUrl) : new Response(new Uint8Array([4, 5, 6]), { status: 200 });
+    };
+
+    const audio = await new Giggy({ apiKey }).speech.create({ text: 'Hello.', voiceId, mode });
+    assert.deepEqual(Array.from(audio), [4, 5, 6]);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].init.redirect, 'manual');
+    assert.equal(calls[1].url, signedUrl);
+    assert.equal(calls[1].init.method, undefined);
+    assert.equal(calls[1].init.body, undefined);
+    assert.equal(calls[1].init.redirect, 'error');
+    assert.deepEqual([...new Headers(calls[1].init.headers)], []);
+  });
+}
+
+test('speech.create refuses unsafe audio URLs without requesting them', async () => {
+  for (const location of ['http://storage.example/a.mp3', '//storage.example/a.mp3', '/a.mp3', 'file:///a.mp3', '', undefined]) {
+    let requests = 0;
+    globalThis.fetch = async () => { requests += 1; return redirectTo(location); };
+    await assert.rejects(new Giggy({ apiKey }).speech.create({ text: 'Hello.', voiceId }), /invalid audio URL \(request generation-1\)/);
+    assert.equal(requests, 1);
+  }
+});
+
+test('speech.create reports a failed download without exposing the signed URL', async () => {
+  let requests = 0;
+  globalThis.fetch = async () => (++requests === 1 ? redirectTo(signedUrl) : new Response('denied', { status: 403 }));
+  await assert.rejects(new Giggy({ apiKey }).speech.create({ text: 'Hello.', voiceId }), (error) => {
+    assert.match(error.message, /download returned HTTP 403 \(request generation-1\)/);
+    assert.doesNotMatch(error.message, /storage\.example|secret/);
+    return true;
+  });
+  assert.equal(requests, 2);
+});
+
+test('real HTTP redirects reach the SDK and are never followed automatically', async (t) => {
+  globalThis.fetch = originalFetch;
+  let storageRequests = 0;
+  const storage = createServer((_request, response) => { storageRequests += 1; response.end(); });
+  storage.listen(0, '127.0.0.1');
+  await once(storage, 'listening');
+  const api = createServer((request, response) => {
+    request.resume();
+    response.writeHead(303, { location: `http://127.0.0.1:${storage.address().port}/a.mp3`, 'request-id': 'generation-1' }).end();
+  });
+  api.listen(0, '127.0.0.1');
+  await once(api, 'listening');
+  t.after(() => { api.closeAllConnections(); storage.closeAllConnections(); api.close(); storage.close(); });
+
+  const giggy = new Giggy({ apiKey, baseURL: `http://127.0.0.1:${api.address().port}/v1` });
+  t.after(() => giggy.close());
+  await assert.rejects(giggy.speech.create({ text: 'Hello.', voiceId }), /invalid audio URL/);
+  await assert.rejects(giggy.speech.stream({ text: 'Hello.', voiceId }));
+  assert.equal(storageRequests, 0);
 });
 
 test('speech.stream forces streaming mode and returns the response stream without an idempotency key', async () => {
