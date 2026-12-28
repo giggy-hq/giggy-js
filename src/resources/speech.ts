@@ -124,8 +124,13 @@ export class SpeechResource {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
+      ...(params.mode === 'streaming' ? {} : { redirect: 'manual' as const }),
       ...(params.signal === undefined ? {} : { signal: params.signal }),
     });
+
+    if (response.status === 303 && params.mode !== 'streaming') {
+      return this.#download(response, params.signal);
+    }
 
     if (!response.ok) {
       const body = await response.text();
@@ -135,6 +140,35 @@ export class SpeechResource {
         method: 'POST',
         url,
       });
+    }
+
+    return response;
+  }
+
+  // Batch and Fast answer 303 with a signed storage URL. That host must never
+  // receive the API key, so this request carries no headers from the first one.
+  async #download(redirect: Response, signal?: AbortSignal): Promise<Response> {
+    const location = redirect.headers.get('location') ?? '';
+    const requestId = redirect.headers.get('request-id') ?? 'unknown';
+    await redirect.body?.cancel();
+
+    if (!URL.canParse(location) || new URL(location).protocol !== 'https:') {
+      throw new Error(
+        `Giggy returned an invalid audio URL (request ${requestId}).`,
+      );
+    }
+
+    const response = await this.#config.request(
+      location,
+      signal === undefined ? {} : { signal },
+    );
+
+    if (!response.ok) {
+      await response.body?.cancel();
+      // The signed URL grants access to the audio, so keep it out of errors.
+      throw new Error(
+        `Giggy audio download returned HTTP ${response.status} (request ${requestId}).`,
+      );
     }
 
     return response;
